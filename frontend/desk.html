@@ -1,3 +1,65 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>现场简报编辑台</title></head>
-<body><nav><a href="/">返回工作台</a></nav><main><h1>现场简报编辑台</h1><label>简报正文<textarea id="draft"></textarea></label><button id="save">保存简报</button><article id="published" aria-label="已发布简报"></article></main><script type="module" src="./desk.js"></script></body></html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>现场简报编辑台</title>
+<style>
+  body { margin: 0; background: #f6f8fb; color: #1f2937; font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+  nav { padding: 12px 20px; background: #fff; border-bottom: 1px solid #d8dee6; }
+  nav a { color: #1f6feb; text-decoration: none; font-size: 13px; }
+  .desk { display: flex; gap: 20px; max-width: 1100px; margin: 24px auto; padding: 0 20px; align-items: flex-start; }
+  .brief-list { width: 260px; flex-shrink: 0; background: #fff; border: 1px solid #d8dee6; border-radius: 10px; padding: 12px; }
+  .brief-list h2 { font-size: 15px; margin: 0 0 10px; }
+  .brief-item { display: block; width: 100%; text-align: left; border: 1px solid transparent; background: #f8fafc; border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; font: inherit; font-size: 13px; }
+  .brief-item.active { border-color: #1f6feb; background: #eef4ff; }
+  .brief-item small { display: block; color: #64748b; margin-top: 2px; }
+  main { flex: 1; background: #fff; border: 1px solid #d8dee6; border-radius: 10px; padding: 20px; min-width: 0; }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  label { display: block; margin-bottom: 12px; font-size: 13px; color: #475569; }
+  input, textarea { width: 100%; box-sizing: border-box; margin-top: 4px; border: 1px solid #d8dee6; border-radius: 6px; padding: 8px; font: inherit; }
+  textarea { min-height: 150px; resize: vertical; }
+  button { border: 1px solid #d8dee6; background: #fff; border-radius: 6px; padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+  button.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 16px; }
+  .status { color: #475569; font-size: 12px; }
+  article { line-height: 1.8; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+  section.handoffs { margin-top: 24px; border-top: 1px solid #e2e8f0; padding-top: 14px; }
+  section.handoffs h2 { font-size: 15px; margin: 0 0 10px; }
+  .handoff-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; border-bottom: 1px solid #f0f2f5; padding: 8px 0; font-size: 13px; }
+  .badge { border-radius: 999px; padding: 2px 8px; font-size: 12px; }
+  .badge.signed { background: #dcfce7; color: #15803d; }
+  .badge.pending { background: #fef3c7; color: #92400e; }
+  .receipt-import { margin-top: 12px; }
+  .message { font-size: 12px; color: #b42318; margin-top: 8px; }
+  .message.ok { color: #15803d; }
+</style>
+</head>
+<body>
+<nav><a href="/">返回工作台</a></nav>
+<div class="desk">
+  <aside class="brief-list" aria-label="简报列表">
+    <h2>简报</h2>
+    <div id="brief-items"></div>
+    <button id="new-brief" type="button" data-testid="new-brief">新建简报</button>
+  </aside>
+  <main>
+    <h1>现场简报编辑台</h1>
+    <label>简报标题<input id="title" data-testid="brief-title" type="text" autocomplete="off"></label>
+    <label>简报正文<textarea id="draft" data-testid="brief-body"></textarea></label>
+    <div class="actions">
+      <button id="save" class="primary" type="button" data-testid="save">保存简报</button>
+      <button id="export-handoff" type="button" data-testid="export-handoff">导出交接文件</button>
+      <span id="status" class="status" role="status"></span>
+    </div>
+    <article id="published" aria-label="已发布简报"></article>
+
+    <section class="handoffs" aria-label="交接记录">
+      <h2>交接与签阅</h2>
+      <div id="handoff-items"></div>
+      <div class="receipt-import">
+        <label>录入签阅回执<input id="receipt-file" data-testid="receipt-file" type="file" accept="application/json,.json"></label>
+        <p id="receipt-message" class="message" role="status"></p>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="module" src="./desk.js"></script>
+</body>
+</html>
